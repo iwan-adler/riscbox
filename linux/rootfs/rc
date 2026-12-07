@@ -1,0 +1,9 @@
+#!/bin/sh
+# Boot script, run once by init.
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mkdir -p /dev/pts && mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /tmp
+hostname riscbox
+cat /etc/motd
