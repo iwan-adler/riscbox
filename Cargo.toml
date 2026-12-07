@@ -1,0 +1,21 @@
+[package]
+name = "riscbox"
+version = "0.1.0"
+edition = "2021"
+description = "A RISC-V (RV64GC) system emulator that boots Linux, natively or in a browser tab via WebAssembly. Zero dependencies."
+license = "MIT"
+
+[lib]
+crate-type = ["rlib"]
+
+[[bin]]
+name = "riscbox"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
