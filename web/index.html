@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>riscbox: Linux in your browser</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+<style>
+  body { margin:0; background:#0b0d12; color:#e8ecf3; font:14px/1.5 system-ui, sans-serif; }
+  header { max-width:960px; margin:0 auto; padding:22px 16px 10px; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px }
+  h1 { margin:0; font-size:22px } h1 span { color:#7aa2ff }
+  .sub { color:#8a93a6 } #status { color:#3ecf8e; font-family:ui-monospace, monospace; font-size:13px }
+  #term { max-width:960px; margin:0 auto; padding:0 16px; height:calc(100vh - 140px) }
+  footer { max-width:960px; margin:0 auto; padding:10px 16px; color:#8a93a6; font-size:13px }
+  a { color:#7aa2ff }
+</style>
+</head>
+<body>
+<header>
+  <div><h1><span>risc</span>box</h1><div class="sub">A 64-bit RISC-V computer emulated in WebAssembly, booting a real Linux kernel. Nothing runs on a server.</div></div>
+  <div id="status">loading…</div>
+</header>
+<div id="term"></div>
+<footer>CPU: RV64IMAFDC with Sv39 virtual memory · 128 MB RAM · 16550 UART · PLIC · Linux 6.8 + BusyBox. Click the terminal and type. <code>poweroff</code> shuts it down.</footer>
+<script type="module">
+import { Terminal } from 'https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/+esm';
+import { FitAddon } from 'https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/+esm';
+import { start } from './riscbox.js';
+const term = new Terminal({ convertEol: false, cursorBlink: true, fontSize: 14, theme: { background: '#0e1118' } });
+const fit = new FitAddon(); term.loadAddon(fit); term.open(document.getElementById('term')); fit.fit();
+addEventListener('resize', () => fit.fit());
+term.focus();
+start({ term, onStatus: s => document.getElementById('status').textContent = s })
+  .catch(e => term.write(`\r\nerror: ${e.message}\r\n`));
+</script>
+</body>
+</html>

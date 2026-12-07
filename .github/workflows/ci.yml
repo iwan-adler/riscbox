@@ -1,0 +1,16 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
+      - run: cargo test --release                      # riscv-tests ISA suites + RVC cross-check
+      - run: cargo rustc --release --lib --target wasm32-unknown-unknown --crate-type cdylib
+      - name: boot Linux under WebAssembly
+        run: |
+          cp target/wasm32-unknown-unknown/release/riscbox.wasm web/
+          timeout 300 node tools/node-run.mjs web/riscbox.wasm web/Image "uname -a" "poweroff" | tee boot.log
+          grep -q "riscv64 GNU/Linux" boot.log && grep -q "reboot: Power down" boot.log
