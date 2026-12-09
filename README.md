@@ -2,6 +2,8 @@
 
 **A 64-bit RISC-V computer, emulated from scratch in Rust, that boots real Linux, both in your terminal and in a browser tab.**
 
+**[Live demo: boot Linux in your browser](https://iwan-adler.github.io/riscbox/)**
+
 ```
 $ cargo run --release -- linux/Image
 [    0.000000] Linux version 6.8.12 (riscbox@riscbox) ... riscv64
