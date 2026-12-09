@@ -4,7 +4,8 @@
 export async function start({ term, onStatus, wasmUrl = 'riscbox.wasm', kernelUrl = 'Image', ramMb = 128 }) {
   onStatus('downloading Linux…');
   const [wasm, kernel] = await Promise.all([
-    WebAssembly.instantiateStreaming(fetch(wasmUrl), {}),
+    // instantiate from bytes so it works on hosts that don't send application/wasm
+    fetch(wasmUrl).then(r => r.arrayBuffer()).then(b => WebAssembly.instantiate(b, {})),
     fetch(kernelUrl).then(r => r.arrayBuffer()),
   ]);
   const ex = wasm.instance.exports;
